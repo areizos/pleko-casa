@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Alex only: opened from the phone notification. The link carries a long random token. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Approve a sign message</title>
+  <link rel="icon" type="image/svg+xml" href="https://pleko.es/favicon.svg?v=4" />
+  <link rel="stylesheet" href="https://pleko.es/style.css?v=75" />
+  <link rel="stylesheet" href="../sign.css?v=1" />
+</head>
+<body>
+  <main class="sg">
+    <h1>Message for <em class="voice">the sign</em></h1>
+    <p id="quote" class="sg__quote">Loading...</p>
+    <div id="buttons" hidden><button id="yes" type="button">Show it</button><button id="no" class="sg__no" type="button">Reject</button></div>
+    <p id="out" class="sg__msg" role="status"></p>
+  </main>
+  <script>
+  (function () {
+    var API = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
+    var t = new URLSearchParams(location.search).get('t') || '';
+    var q = document.getElementById('quote'), b = document.getElementById('buttons'), out = document.getElementById('out');
+    function done(s) { b.hidden = true; out.textContent = s === 'approved' ? 'Approved. It will scroll on the sign.' : s === 'rejected' ? 'Rejected. Deleted.' : 'Already ' + s + '.'; }
+    fetch(API + 'sign-review?t=' + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { q.textContent = 'Not found'; out.textContent = 'This link is old or wrong.'; return; }
+      q.textContent = d.text || '(rejected)';
+      if (d.status === 'pending') b.hidden = false; else done(d.status);
+    }).catch(function () { q.textContent = 'Could not load'; });
+    function decide(a) {
+      fetch(API + 'sign-decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: t, action: a }) })
+        .then(function (r) { return r.json(); }).then(function (d) { if (d.ok) done(d.status); else out.textContent = 'Not found.'; })
+        .catch(function () { out.textContent = 'Could not send. Try again.'; });
+    }
+    document.getElementById('yes').addEventListener('click', function () { decide('approve'); });
+    document.getElementById('no').addEventListener('click', function () { decide('reject'); });
+  })();
+  </script>
+</body>
+</html>

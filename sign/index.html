@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fcf9f8" />
+  <!-- Alex's home message sign. Hidden on purpose: noindex, not linked from anywhere, reached by the printed QR code. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Leave a message on my sign</title>
+  <link rel="icon" type="image/svg+xml" href="https://pleko.es/favicon.svg?v=4" />
+  <link rel="preload" href="https://pleko.es/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="https://pleko.es/style.css?v=75" />
+  <link rel="stylesheet" href="sign.css?v=1" />
+</head>
+<body>
+  <main class="sg">
+    <h1>Say something to <em class="voice">my sign.</em></h1>
+    <p>Write a short message. I check it, and if it passes it scrolls across the sign in my home.</p>
+
+    <div class="sg__board"><canvas id="board" aria-hidden="true"></canvas></div>
+    <p id="live" class="sg__live" aria-live="polite"></p>
+
+    <form id="form" autocomplete="off" novalidate>
+      <label for="text">Your message</label>
+      <input id="text" name="text" type="text" maxlength="40" placeholder="Hello from the sofa" />
+      <span class="sg__count sg__small"><span id="n">0</span> / 40</span>
+      <div class="sg__hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+      <button id="go" type="submit">Send to the sign</button>
+      <p id="msg" class="sg__msg" role="status"></p>
+    </form>
+    <p class="sg__small">No names, links or phone numbers, please. I read every message before it shows, and I keep nothing after a day. The preview above is a copy of the sign.</p>
+  </main>
+  <script src="matrix.js?v=1"></script>
+  <script>
+  (function () {
+    var API = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
+    var board = PlekoMatrix(document.getElementById('board'), function () { return 'SAY HI TO ALEX'; });
+    board.liveRegion(document.getElementById('live'));
+    var since = 0, first = true;
+    function poll() {
+      fetch(API + 'sign-feed?since=' + since).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.ok) return;
+        if (first) { since = d.latest; first = false; return; }
+        d.items.forEach(function (m) { board.say(m.text); since = Math.max(since, m.id); });
+      }).catch(function () {});
+    }
+    board.start('SAY HI TO ALEX');
+    poll(); setInterval(poll, 6000);
+
+    var form = document.getElementById('form'), text = document.getElementById('text'), n = document.getElementById('n'), msg = document.getElementById('msg'), go = document.getElementById('go');
+    text.addEventListener('input', function () { n.textContent = text.value.length; });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = text.value.trim();
+      if (!v) { msg.textContent = 'Write a message first.'; return; }
+      go.disabled = true; msg.textContent = 'Sending...';
+      fetch(API + 'sign-send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: v, website: document.getElementById('website').value }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.ok) { msg.textContent = 'Sent. It shows once I have approved it.'; text.value = ''; n.textContent = '0'; setTimeout(function () { go.disabled = false; }, 15000); }
+          else { msg.textContent = d.error || 'That did not work. Try again.'; go.disabled = false; }
+        })
+        .catch(function () { msg.textContent = 'Could not reach the sign. Try again in a minute.'; go.disabled = false; });
+    });
+  })();
+  </script>
+</body>
+</html>
