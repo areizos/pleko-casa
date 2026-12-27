@@ -1,0 +1,20 @@
+/* pleko sign: guest page and review page. Uses pleko.es style.css tokens. */
+.sg{max-width:32rem;margin:0 auto;padding:var(--space-6) var(--space-4) var(--space-7)}
+.sg h1{font-family:Literata,Georgia,serif;font-weight:600;font-size:var(--text-6);line-height:1.25;color:#006565;margin:0 0 var(--space-4)}
+.sg p{color:#3e4949;line-height:1.6;font-size:var(--text-4);margin:0 0 var(--space-4)}
+.sg__small{font-size:var(--text-2)!important;color:#5c6767!important}
+.sg__board{background:#16201f;border-radius:var(--radius-md);padding:var(--space-3);margin:0 0 var(--space-5);overflow:hidden}
+.sg__board canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.sg__live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sg label{display:block;font-weight:600;color:#1c2626;margin:0 0 var(--space-2)}
+.sg input[type=text]{width:100%;box-sizing:border-box;min-height:48px;padding:0 var(--space-3);border:1px solid rgba(0,101,101,.4);border-radius:var(--radius-sm);font:inherit;font-size:var(--text-4);color:#1c2626;background:#fff}
+.sg input[type=text]:focus-visible{outline:2px solid #006565;outline-offset:2px}
+.sg__count{display:block;text-align:right;margin:var(--space-1) 0 var(--space-3)}
+.sg__hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sg button{display:inline-block;background:#006565;color:#fff;font:inherit;font-weight:600;min-height:48px;padding:0 var(--space-6);border:0;border-radius:var(--radius-md);cursor:pointer;transition:background var(--quick,.2s)}
+.sg button:hover{background:#004d4d}
+.sg button:disabled{opacity:.55;cursor:default}
+.sg button.sg__no{background:#fff;color:#006565;border:1px solid #006565;margin-left:var(--space-2)}
+.sg button.sg__no:hover{background:#eef6f6}
+.sg__msg{min-height:var(--space-6);margin-top:var(--space-3);color:#1c2626}
+.sg__quote{font-family:Literata,Georgia,serif;font-size:var(--text-6);line-height:1.25;color:#1c2626;margin:0 0 var(--space-5)}
